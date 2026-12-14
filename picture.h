@@ -7,6 +7,13 @@ struct Picture {
     int H;
 };
 
+
+void init_picture(Picture& img, int width, int height,
+    unsigned char r, unsigned char g, unsigned char b);
+
+bool set_pixel(Picture& img, int x, int y,
+    unsigned char r, unsigned char g, unsigned char b);
+
 // Required function names (students choose parameters)
 /*
 
