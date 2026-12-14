@@ -14,6 +14,13 @@ void init_picture(Picture& img, int width, int height,
 bool set_pixel(Picture& img, int x, int y,
     unsigned char r, unsigned char g, unsigned char b);
 
+void line(Picture& img,
+    int x1, int y1,
+    int x2, int y2,         // line function, it takes two points point 1 and point 2 and their coordinate X1,Y1 AND Y1,Y2 respectively, to draw a line between them by colouring the pixels between, them if boths y coorinates are same its a horizontal line, if both x coordinates are same its a vertical line
+    unsigned char r,
+    unsigned char g,
+    unsigned char b);
+
 // Required function names (students choose parameters)
 /*
 

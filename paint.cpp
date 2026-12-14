@@ -11,6 +11,16 @@ int main() {
 
     // Initialize a reasonably sized blue canvas
     init_picture(img, 800, 600, 30, 120, 220);
+    bool lineMode = false;
+    bool firstPointSelected = false;
+
+    int startX = 0;
+    int startY = 0;
+    line(img, 100, 50, 100, 200, 255, 0, 0);
+
+    line(img, 50, 100, 300, 100, 0, 255, 0);
+    line(img, 50, 50, 300, 150, 255, 0, 0);
+    line(img, 50, 200, 300, 50, 255, 0, 0);
 
     cout << "Paint Application\n";
     cout << "-----------------\n";
@@ -20,40 +30,81 @@ int main() {
     // Main application loop
     while (display(img, 60)) {
 
+
+
         // Quit application
         if (is_key_pressed('Q')) {
             close_display();
         }
 
-        // Paint while holding the left mouse button
-        if (is_mouse_left_down()) {
+        // Select line tool
+        if (is_key_pressed('L')) {
+            lineMode = true;
+            firstPointSelected = false;
+        }
 
-            Position pos = get_mouse_pos();
+        // Select brush tool
+        if (is_key_pressed('B')) {
+            lineMode = false;
+            firstPointSelected = false;
+        }
 
-            // Create a 5 x 5 brush
-            int dy = -2;
+        // LINE TOOL
+        if (lineMode) {
 
-            while (dy <= 2) {
+            if (is_mouse_left_pressed()) {
 
-                int dx = -2;
+                Position pos = get_mouse_pos();
 
-                while (dx <= 2) {
+                if (!firstPointSelected) {
 
-                    set_pixel(
-                        img,
-                        pos.x + dx,
-                        pos.y + dy,
-                        255, 255, 0
-                    );
+                    startX = pos.x;
+                    startY = pos.y;
 
-                    dx++;
+                    firstPointSelected = true;
                 }
+                else {
 
-                dy++;
+                    line(img, startX, startY,
+                        pos.x, pos.y,
+                        255, 0, 0);
+
+                    firstPointSelected = false;
+                }
             }
         }
+
+        // BRUSH TOOL
+        else {
+
+            if (is_mouse_left_down()) {
+
+                Position pos = get_mouse_pos();
+
+                int dy = -2;
+
+                while (dy <= 2) {
+
+                    int dx = -2;
+
+                    while (dx <= 2) {
+
+                        set_pixel(img, pos.x + dx, pos.y + dy,
+                            255, 255, 0);
+
+                        dx++;
+                    }
+
+                    dy++;
+                }
+            }
+        }
+
+        
+        
     }
 
+    
     return 0;
 }
 
