@@ -400,3 +400,50 @@ void circle(Picture& img,
         set_pixel(img, x, y, r, g, b);
     }
 }
+
+
+
+void arc(Picture& img,
+    int cx, int cy,
+    int radius,
+    double startAngle,
+    double endAngle,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b)
+{
+    const double PI = 3.14159265358979323846;
+
+    // Calculate the first point
+    double radians = startAngle * PI / 180.0;
+
+    int previousX = cx + radius * std::cos(radians);
+    int previousY = cy + radius * std::sin(radians);
+
+    // Move around the circumference
+    for (double angle = startAngle + 1;
+        angle < endAngle;
+        angle += 1)
+    {
+        radians = angle * PI / 180.0;
+
+        int currentX = cx + radius * std::cos(radians);
+        int currentY = cy + radius * std::sin(radians);
+
+        // Connect consecutive points
+        line(img, previousX, previousY,
+            currentX, currentY, r, g, b);
+
+        previousX = currentX;
+        previousY = currentY;
+    }
+
+    // Connect the final point exactly
+    radians = endAngle * PI / 180.0;
+
+    int finalX = cx + radius * std::cos(radians);
+    int finalY = cy + radius * std::sin(radians);
+
+    line(img, previousX, previousY,
+        finalX, finalY, r, g, b);
+}

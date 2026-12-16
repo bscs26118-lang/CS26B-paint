@@ -48,6 +48,15 @@ void circle(Picture& img,
     unsigned char r,
     unsigned char g,
     unsigned char b);
+
+void arc(Picture& img,
+    int cx, int cy,
+    int radius,
+    double startAngle,
+    double endAngle,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b);
 // Required function names (students choose parameters)
 /*
 

@@ -72,6 +72,12 @@ int main() {
                 pointCount = 0;
             }
 
+            if (is_key_pressed('A')) {
+                selectedShape = 4;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
+
             // Exit Shapes mode
             if (is_key_pressed('B')) {
                 shapeMode = false;
@@ -218,6 +224,64 @@ int main() {
                     circle(img, startX, startY, radius, 255, 0, 0);
 
                     firstPointSelected = false;
+                }
+            }
+        }
+
+        // ARC TOOL
+        else if (shapeMode && selectedShape == 4) {
+            if (is_mouse_left_pressed()) {
+                Position pos = get_mouse_pos();
+
+                if (pointCount == 0) {
+                    // First click: centre
+                    x1 = pos.x;
+                    y1 = pos.y;
+                    pointCount++;
+                }
+                else if (pointCount == 1) {
+                    // Second click: starting point
+                    x2 = pos.x;
+                    y2 = pos.y;
+                    pointCount++;
+                }
+                else if (pointCount == 2) {
+                    // Third click: ending point
+                    x3 = pos.x;
+                    y3 = pos.y;
+
+                    // Calculate radius
+                    int dx = x2 - x1;
+                    int dy = y2 - y1;
+
+                    int radius = sqrt(dx * dx + dy * dy);
+
+                    if (radius > 0) {
+                        const double PI = 3.14159265358979323846;
+
+                        // Calculate starting angle
+                        double startAngle =
+                            atan2(y2 - y1, x2 - x1) * 180.0 / PI;
+
+                        // Calculate ending angle
+                        double endAngle =
+                            atan2(y3 - y1, x3 - x1) * 180.0 / PI;
+
+                        // Convert negative angles to positive
+                        if (startAngle < 0) startAngle += 360;
+                        if (endAngle < 0) endAngle += 360;
+
+                        // Ensure we move forward around the circle
+                        if (endAngle <= startAngle) {
+                            endAngle += 360;
+                        }
+
+                        arc(img, x1, y1, radius,
+                            startAngle, endAngle,
+                            255, 0, 0);
+                    }
+
+                    pointCount = 0;
                 }
             }
         }
