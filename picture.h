@@ -21,6 +21,26 @@ void line(Picture& img,
     unsigned char g,
     unsigned char b);
 
+void grey(Picture& img);
+
+void red(Picture& img);
+
+void tint(Picture& img, int r, int g, int b);
+
+void rectangle(Picture& img,
+    int x1, int y1,
+    int x2, int y2,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b);
+
+void triangle(Picture& img,
+    int x1, int y1,
+    int x2, int y2,
+    int x3, int y3,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b);
 // Required function names (students choose parameters)
 /*
 

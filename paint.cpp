@@ -13,6 +13,18 @@ int main() {
     init_picture(img, 800, 600, 30, 120, 220);
     bool lineMode = false;
     bool firstPointSelected = false;
+    bool tintMode = false;
+    bool shapeMode = false;
+    int selectedShape = 0;
+    int pointCount = 0;
+
+    int x1, y1;
+    int x2, y2;
+    int x3, y3;
+
+    // 0 = no shape
+    // 1 = rectangle
+    // 2 = triangle
 
     int startX = 0;
     int startY = 0;
@@ -37,34 +49,160 @@ int main() {
             close_display();
         }
 
-        // Select line tool
-        if (is_key_pressed('L')) {
-            lineMode = true;
-            firstPointSelected = false;
+
+        // SHAPES MODE
+        if (shapeMode) {
+
+            if (is_key_pressed('R')) {
+                selectedShape = 1;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
+
+            if (is_key_pressed('T')) {
+                selectedShape = 2;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
+
+            // Exit Shapes mode
+            if (is_key_pressed('B')) {
+                shapeMode = false;
+                selectedShape = 0;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
         }
 
-        // Select brush tool
-        if (is_key_pressed('B')) {
-            lineMode = false;
-            firstPointSelected = false;
+        // TINT MODE
+        else if (tintMode) {
+
+            if (is_key_pressed('T')) {
+                tintMode = false;
+            }
+
+            if (is_key_pressed('R')) {
+                tint(img, 40, 0, 0);
+            }
+
+            if (is_key_pressed('G')) {
+                tint(img, 0, 40, 0);
+            }
+
+            if (is_key_pressed('B')) {
+                tint(img, 0, 0, 40);
+            }
         }
 
-        // LINE TOOL
-        if (lineMode) {
+        // NORMAL MODE
+        else {
+
+            // Enter Shapes mode
+            if (is_key_pressed('S')) {
+                shapeMode = true;
+                lineMode = false;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
+
+            // Select Line
+            if (is_key_pressed('L')) {
+                lineMode = true;
+                firstPointSelected = false;
+            }
+
+            // Select Brush
+            if (is_key_pressed('B')) {
+                lineMode = false;
+                firstPointSelected = false;
+            }
+
+            // Enter Tint mode
+            if (is_key_pressed('T')) {
+                tintMode = true;
+                lineMode = false;
+                firstPointSelected = false;
+            }
+
+            // Grayscale filter
+            if (is_key_pressed('G')) {
+                grey(img);
+            }
+
+            // Red filter
+            if (is_key_pressed('R')) {
+                red(img);
+            }
+        }
+
+
+
+        // RECTANGLE TOOL
+        if (shapeMode && selectedShape == 1) {
 
             if (is_mouse_left_pressed()) {
 
                 Position pos = get_mouse_pos();
 
                 if (!firstPointSelected) {
-
                     startX = pos.x;
                     startY = pos.y;
-
                     firstPointSelected = true;
                 }
                 else {
+                    rectangle(img, startX, startY,
+                        pos.x, pos.y,
+                        255, 0, 0);
 
+                    firstPointSelected = false;
+                }
+            }
+        }
+
+        // TRIANGLE TOOL
+        else if (shapeMode && selectedShape == 2) {
+
+            if (is_mouse_left_pressed()) {
+
+                Position pos = get_mouse_pos();
+
+                if (pointCount == 0) {
+                    x1 = pos.x;
+                    y1 = pos.y;
+                    pointCount++;
+                }
+                else if (pointCount == 1) {
+                    x2 = pos.x;
+                    y2 = pos.y;
+                    pointCount++;
+                }
+                else if (pointCount == 2) {
+                    x3 = pos.x;
+                    y3 = pos.y;
+
+                    triangle(img, x1, y1,
+                        x2, y2,
+                        x3, y3,
+                        255, 0, 0);
+
+                    pointCount = 0;
+                }
+            }
+        }
+
+        // LINE TOOL
+        else if (lineMode) {
+
+            if (is_mouse_left_pressed()) {
+
+                Position pos = get_mouse_pos();
+
+                if (!firstPointSelected) {
+                    startX = pos.x;
+                    startY = pos.y;
+                    firstPointSelected = true;
+                }
+                else {
                     line(img, startX, startY,
                         pos.x, pos.y,
                         255, 0, 0);
@@ -75,7 +213,7 @@ int main() {
         }
 
         // BRUSH TOOL
-        else {
+        else if (!tintMode && !shapeMode && !lineMode) {
 
             if (is_mouse_left_down()) {
 
@@ -84,14 +222,11 @@ int main() {
                 int dy = -2;
 
                 while (dy <= 2) {
-
                     int dx = -2;
 
                     while (dx <= 2) {
-
                         set_pixel(img, pos.x + dx, pos.y + dy,
                             255, 255, 0);
-
                         dx++;
                     }
 
@@ -99,16 +234,10 @@ int main() {
                 }
             }
         }
+      } // End of while loop
 
-        
-        
-    }
-
-    
-    return 0;
-}
-
-
+            return 0;
+} // End of main
 /*
 Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
 g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm

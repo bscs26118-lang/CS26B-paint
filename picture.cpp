@@ -47,6 +47,7 @@ bool set_pixel(Picture& img, int x, int y,
 }
 
 
+
 void line(Picture& img,
     int x1, int y1,
     int x2, int y2,
@@ -98,7 +99,6 @@ void line(Picture& img,
         }
     }
 
-
     // Diagonal line
     else {
 
@@ -130,20 +130,42 @@ void line(Picture& img,
             dx = endX - startX;
             dy = endY - startY;
 
-            int error = 2 * dy - dx;
+            // Shallow positive slope
+            if (dy <= dx) {
 
-            int y = startY;
+                int error = 2 * dy - dx;
+                int y = startY;
 
-            for (int x = startX; x <= endX; x++) {
+                for (int x = startX; x <= endX; x++) {
 
-                set_pixel(img, x, y, r, g, b);
+                    set_pixel(img, x, y, r, g, b);
 
-                if (error >= 0) {
-                    y++;
-                    error -= 2 * dx;
+                    if (error >= 0) {
+                        y++;
+                        error -= 2 * dx;
+                    }
+
+                    error += 2 * dy;
                 }
+            }
 
-                error += 2 * dy;
+            // Steep positive slope
+            else {
+
+                int error = 2 * dx - dy;
+                int x = startX;
+
+                for (int y = startY; y <= endY; y++) {
+
+                    set_pixel(img, x, y, r, g, b);
+
+                    if (error >= 0) {
+                        x++;
+                        error -= 2 * dy;
+                    }
+
+                    error += 2 * dx;
+                }
             }
         }
 
@@ -168,23 +190,187 @@ void line(Picture& img,
             }
 
             dx = endX - startX;
-            dy = startY - endY;  // Absolute vertical distance
+            dy = startY - endY;
 
-            int error = 2 * dy - dx;
+            // Shallow negative slope
+            if (dy <= dx) {
 
-            int y = startY;
+                int error = 2 * dy - dx;
+                int y = startY;
 
-            for (int x = startX; x <= endX; x++) {
+                for (int x = startX; x <= endX; x++) {
 
-                set_pixel(img, x, y, r, g, b);
+                    set_pixel(img, x, y, r, g, b);
 
-                if (error >= 0) {
-                    y--;
-                    error -= 2 * dx;
+                    if (error >= 0) {
+                        y--;
+                        error -= 2 * dx;
+                    }
+
+                    error += 2 * dy;
                 }
+            }
 
-                error += 2 * dy;
+            // Steep negative slope
+            else {
+
+                int error = 2 * dx - dy;
+                int x = startX;
+
+                for (int y = startY; y >= endY; y--) {
+
+                    set_pixel(img, x, y, r, g, b);
+
+                    if (error >= 0) {
+                        x++;
+                        error -= 2 * dy;
+                    }
+
+                    error += 2 * dx;
+                }
             }
         }
     }
+}
+
+
+
+void grey(Picture& img)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            // Store original colour values
+            int r = img.pic[y][x][0];
+            int g = img.pic[y][x][1];
+            int b = img.pic[y][x][2];
+
+            // Calculate grayscale intensity
+            int gray = 0.299 * r + 0.587 * g + 0.114 * b;
+
+            // Assign grayscale to all three channels
+            img.pic[y][x][0] = gray;
+            img.pic[y][x][1] = gray;
+            img.pic[y][x][2] = gray;
+
+            x++;
+        }
+
+        y++;
+    }
+}
+
+void red(Picture& img)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            img.pic[y][x][1] = 0; // Green
+            img.pic[y][x][2] = 0; // Blue
+
+            x++;
+        }
+
+        y++;
+    }
+}
+
+void tint(Picture& img, int r, int g, int b)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            int newR = img.pic[y][x][0] + r;
+            int newG = img.pic[y][x][1] + g;
+            int newB = img.pic[y][x][2] + b;
+
+            if (newR > 255) newR = 255;
+            if (newG > 255) newG = 255;
+            if (newB > 255) newB = 255;
+
+            img.pic[y][x][0] = newR;
+            img.pic[y][x][1] = newG;
+            img.pic[y][x][2] = newB;
+
+            x++;
+        }
+
+        y++;
+    }
+}
+
+void rectangle(Picture& img,
+    int x1, int y1,
+    int x2, int y2,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b)
+{
+    int startX, endX;
+    int startY, endY;
+
+    // Find horizontal boundaries
+    if (x1 < x2) {
+        startX = x1;
+        endX = x2;
+    }
+    else {
+        startX = x2;
+        endX = x1;
+    }
+
+    // Find vertical boundaries
+    if (y1 < y2) {
+        startY = y1;
+        endY = y2;
+    }
+    else {
+        startY = y2;
+        endY = y1;
+    }
+
+    // Top
+    line(img, startX, startY, endX, startY, r, g, b);
+
+    // Bottom
+    line(img, startX, endY, endX, endY, r, g, b);
+
+    // Left
+    line(img, startX, startY, startX, endY, r, g, b);
+
+    // Right
+    line(img, endX, startY, endX, endY, r, g, b);
+}
+
+void triangle(Picture& img,
+    int x1, int y1,
+    int x2, int y2,
+    int x3, int y3,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b)
+{
+    // First side
+    line(img, x1, y1, x2, y2, r, g, b);
+
+    // Second side
+    line(img, x2, y2, x3, y3, r, g, b);
+
+    // Third side: connect back to the first point
+    line(img, x3, y3, x1, y1, r, g, b);
 }
