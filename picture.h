@@ -41,6 +41,13 @@ void triangle(Picture& img,
     unsigned char r,
     unsigned char g,
     unsigned char b);
+
+void circle(Picture& img,
+    int cx, int cy,
+    int radius,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b);
 // Required function names (students choose parameters)
 /*
 

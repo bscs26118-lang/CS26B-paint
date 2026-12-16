@@ -1,4 +1,4 @@
-
+#include <cmath>
 #include "picture.h"
 
 void init_picture(Picture& img, int width, int height,
@@ -373,4 +373,30 @@ void triangle(Picture& img,
 
     // Third side: connect back to the first point
     line(img, x3, y3, x1, y1, r, g, b);
+}
+
+
+
+
+void circle(Picture& img,
+    int cx, int cy,
+    int radius,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b)
+{
+    const double PI = 3.14159265358979323846;
+
+    for (int angle = 0; angle < 360; angle++) {
+
+        // Convert degrees to radians
+        double radians = angle * PI / 180.0;
+
+        // Calculate circumference coordinates
+        int x = cx + radius * cos(radians);
+        int y = cy + radius * sin(radians);
+
+        // Colour the calculated pixel
+        set_pixel(img, x, y, r, g, b);
+    }
 }

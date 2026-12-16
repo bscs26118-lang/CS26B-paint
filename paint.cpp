@@ -2,6 +2,7 @@
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <cmath>
 
 using namespace std;
 
@@ -61,6 +62,12 @@ int main() {
 
             if (is_key_pressed('T')) {
                 selectedShape = 2;
+                firstPointSelected = false;
+                pointCount = 0;
+            }
+
+            if (is_key_pressed('C')) {
+                selectedShape = 3;
                 firstPointSelected = false;
                 pointCount = 0;
             }
@@ -190,6 +197,31 @@ int main() {
             }
         }
 
+        // CIRCLE TOOL
+        else if (shapeMode && selectedShape == 3) {
+            if (is_mouse_left_pressed()) {
+                Position pos = get_mouse_pos();
+
+                if (!firstPointSelected) {
+                    // First click: save centre
+                    startX = pos.x;
+                    startY = pos.y;
+                    firstPointSelected = true;
+                }
+                else {
+                    // Second click: calculate radius
+                    int dx = pos.x - startX;
+                    int dy = pos.y - startY;
+
+                    int radius = sqrt(dx * dx + dy * dy);
+
+                    circle(img, startX, startY, radius, 255, 0, 0);
+
+                    firstPointSelected = false;
+                }
+            }
+        }
+
         // LINE TOOL
         else if (lineMode) {
 
@@ -234,10 +266,10 @@ int main() {
                 }
             }
         }
-      } // End of while loop
+      } 
 
             return 0;
-} // End of main
+} 
 /*
 Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
 g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
