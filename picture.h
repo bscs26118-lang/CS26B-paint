@@ -57,6 +57,10 @@ void arc(Picture& img,
     unsigned char r,
     unsigned char g,
     unsigned char b);
+
+bool read_bmp(Picture& img, const char* filename);
+
+bool write_bmp(const Picture& img, const char* filename);
 // Required function names (students choose parameters)
 /*
 

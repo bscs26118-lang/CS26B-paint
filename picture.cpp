@@ -1,5 +1,8 @@
+#include <iostream>
 #include <cmath>
+#include <fstream>
 #include "picture.h"
+using namespace std;
 
 void init_picture(Picture& img, int width, int height,
     unsigned char r, unsigned char g, unsigned char b) {
@@ -446,4 +449,196 @@ void arc(Picture& img,
 
     line(img, previousX, previousY,
         finalX, finalY, r, g, b);
+}
+
+
+
+bool read_bmp(Picture& img, const char* filename)  // taking the starter code from lab 9 modified to wrk here.
+{
+    char data_header[54];
+    char* data;
+
+    int R;              // Number of rows
+    int C;              // Number of columns
+    int row_padding;    // Extra bytes at the end of each row
+    int pixel_offset;   // Position where pixel data starts
+
+    int r, c;
+    int bytes;
+
+    // Open the BMP file
+    ifstream filein(filename, ios::in | ios::binary);
+
+    if (!filein) {
+        cout << "1. Cannot open file: " << filename << endl;
+        return false;
+    }
+
+    else cout << "1. File opened successfully!" << endl;
+
+    // Read the 54-byte header
+    filein.read(data_header, 54);
+    bytes = filein.gcount();
+
+    if (bytes < 54) {
+        cout << "2. Header too small. Bytes: " << bytes << endl;
+        filein.close();
+        return false;
+    }
+
+    // Check BMP signature
+    if (data_header[0] != 0x42 || data_header[1] != 0x4D) {
+        cout << "3. Invalid BMP signature" << endl;
+        filein.close();
+        return false;
+    }
+
+    // Check 24-bit colour depth
+    if (data_header[28] != 0x18 || data_header[29] != 0) {
+        cout << "4. Not a supported 24-bit BMP" << endl;
+        filein.close();
+        return false;
+    }
+
+    // Extract image information
+    C = *((int*)&data_header[18]);
+    R = *((int*)&data_header[22]);
+    pixel_offset = *((int*)&data_header[10]);
+
+    // Check dimensions and supported format
+    if (C < 1 || C > 1000 || R < 1 || R > 1000 ||  // here im checking to make sure the image meets our 1000x1000 limit for the pic array and has the offset 54
+        pixel_offset != 54) {
+        filein.close();
+        return false;
+    }
+
+    // Calculate row padding
+    row_padding = 0;
+
+    if ((C * 3) % 4 != 0) {
+        row_padding = 4 - ((C * 3) % 4);
+    }
+
+    // Allocate temporary storage for pixel data
+    data = new char[R * (3 * C + row_padding)];
+
+    // Read pixel data
+    bytes = R * (3 * C + row_padding);
+
+    filein.read(data, bytes);
+
+    if (filein.gcount() != bytes) {
+        delete[] data;
+        filein.close();
+        return false;
+    }
+
+    // Store pixels inside our Picture
+    for (r = 0; r < R; r++) {
+
+        for (c = 0; c < C; c++) {
+
+            int index = r * (3 * C + row_padding) + (3 * c);
+
+            int y = R - 1 - r;
+
+            // BMP stores BGR; Picture stores RGB
+            img.pic[y][c][0] = (unsigned char)data[index + 2];
+            img.pic[y][c][1] = (unsigned char)data[index + 1];
+            img.pic[y][c][2] = (unsigned char)data[index];
+        }
+    }
+
+    // Update Picture dimensions
+    img.W = C;
+    img.H = R;
+
+    delete[] data;
+    filein.close();
+
+    return true;
+}
+
+
+bool write_bmp(const Picture& img, const char* filename)
+{
+    char data_header[54];
+    char padding[3] = { 0, 0, 0 };
+
+    int row_padding = 0;
+    int r, c;
+
+    // Calculate row padding
+    if ((img.W * 3) % 4 != 0) {
+        row_padding = 4 - ((img.W * 3) % 4);
+    }
+
+    // Open output file
+    ofstream fileout(filename, ios::out | ios::binary | ios::trunc);
+
+    if (!fileout) {
+        cout << "Cannot create file: " << filename << endl;
+        return false;
+    }
+
+    // We will construct a standard 54-byte BMP header.
+    for (int i = 0; i < 54; i++) {
+        data_header[i] = 0;
+    }
+
+    // BMP signature
+    data_header[0] = 'B';
+    data_header[1] = 'M';
+
+    // File size
+    int file_size = 54 + img.H * (img.W * 3 + row_padding);
+
+    // Pixel data offset
+    int pixel_offset = 54;
+
+    // DIB header size
+    int header_size = 40;
+
+    // Image dimensions
+    int width = img.W;
+    int height = img.H;
+
+    // Colour planes and bits per pixel
+    short planes = 1;
+    short bits_per_pixel = 24;
+
+    // Write header information
+    *((int*)&data_header[2]) = file_size;
+    *((int*)&data_header[10]) = pixel_offset;
+    *((int*)&data_header[14]) = header_size;
+    *((int*)&data_header[18]) = width;
+    *((int*)&data_header[22]) = height;
+    *((short*)&data_header[26]) = planes;
+    *((short*)&data_header[28]) = bits_per_pixel;
+
+    // Write BMP header
+    fileout.write(data_header, 54);
+
+    // Write pixel data
+    for (r = img.H - 1; r >= 0; r--) {
+
+        for (c = 0; c < img.W; c++) {
+
+            // BMP uses BGR, Picture uses RGB
+            char pixel[3];
+
+            pixel[0] = img.pic[r][c][2];
+            pixel[1] = img.pic[r][c][1];
+            pixel[2] = img.pic[r][c][0];
+
+            fileout.write(pixel, 3);
+        }
+
+        // Write row padding
+        fileout.write(padding, row_padding);
+    }
+
+    fileout.close();
+
+    return true;
 }

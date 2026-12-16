@@ -11,7 +11,11 @@ Picture img;
 int main() {
 
     // Initialize a reasonably sized blue canvas
-    init_picture(img, 800, 600, 30, 120, 220);
+    //init_picture(img, 800, 600, 30, 120, 220);
+    if (!read_bmp(img, "input.bmp")) {
+        cout << "Could not load image!" << endl;
+        return 1;
+    }
     bool lineMode = false;
     bool firstPointSelected = false;
     bool tintMode = false;
